@@ -1,5 +1,20 @@
 import 'repeat_settings.dart';
 
+enum TaskPriority {
+  high,
+  medium,
+  low;
+
+  String toJson() => name;
+  
+  static TaskPriority fromJson(String json) {
+    return TaskPriority.values.firstWhere(
+      (e) => e.name == json,
+      orElse: () => TaskPriority.medium,
+    );
+  }
+}
+
 class Task {
   final int? id;
   final String title;
@@ -7,6 +22,7 @@ class Task {
   final DateTime? dueDate;
   final DateTime? dueTime;
   final bool isCompleted;
+  final TaskPriority priority;
   final RepeatSettings? repeatSettings;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -18,6 +34,7 @@ class Task {
     this.dueDate,
     this.dueTime,
     this.isCompleted = false,
+    this.priority = TaskPriority.medium,
     this.repeatSettings,
     required this.createdAt,
     required this.updatedAt,
@@ -31,6 +48,7 @@ class Task {
       'due_date': dueDate?.millisecondsSinceEpoch,
       'due_time': dueTime?.millisecondsSinceEpoch,
       'is_completed': isCompleted ? 1 : 0,
+      'priority': priority.toJson(),
       'repeat_type': repeatSettings?.type.name,
       'repeat_days_of_week': repeatSettings?.daysOfWeek?.join(','),
       'repeat_end_date': repeatSettings?.endDate?.millisecondsSinceEpoch,
@@ -68,6 +86,9 @@ class Task {
           ? DateTime.fromMillisecondsSinceEpoch(map['due_time'])
           : null,
       isCompleted: map['is_completed'] == 1,
+      priority: map['priority'] != null
+          ? TaskPriority.fromJson(map['priority'])
+          : TaskPriority.medium,
       repeatSettings: repeatSettings,
       createdAt: DateTime.fromMillisecondsSinceEpoch(map['created_at']),
       updatedAt: DateTime.fromMillisecondsSinceEpoch(map['updated_at']),
@@ -81,6 +102,7 @@ class Task {
     DateTime? dueDate,
     DateTime? dueTime,
     bool? isCompleted,
+    TaskPriority? priority,
     RepeatSettings? repeatSettings,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -92,6 +114,7 @@ class Task {
       dueDate: dueDate ?? this.dueDate,
       dueTime: dueTime ?? this.dueTime,
       isCompleted: isCompleted ?? this.isCompleted,
+      priority: priority ?? this.priority,
       repeatSettings: repeatSettings ?? this.repeatSettings,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -109,6 +132,7 @@ class Task {
         dueDate == other.dueDate &&
         dueTime == other.dueTime &&
         isCompleted == other.isCompleted &&
+        priority == other.priority &&
         repeatSettings == other.repeatSettings &&
         createdAt == other.createdAt &&
         updatedAt == other.updatedAt;
@@ -122,6 +146,7 @@ class Task {
         dueDate,
         dueTime,
         isCompleted,
+        priority,
         repeatSettings,
         createdAt,
         updatedAt,

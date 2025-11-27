@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'database/database_helper.dart';
 import 'repositories/task_repository.dart';
+import 'repositories/settings_repository.dart';
 import 'services/task_service.dart';
 import 'services/theme_service.dart';
 import 'services/notification_service.dart';
 import 'providers/task_provider.dart';
 import 'providers/theme_provider.dart';
-import 'screens/home_screen.dart';
+import 'providers/settings_provider.dart';
+import 'screens/new_home_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,6 +27,10 @@ void main() async {
   final themeService = ThemeServiceImpl(databaseHelper);
   final notificationService = NotificationService();
   
+  // Initialize SharedPreferences for settings
+  final prefs = await SharedPreferences.getInstance();
+  final settingsRepository = SettingsRepositoryImpl(prefs);
+  
   // Initialize notification service
   await notificationService.initialize();
   
@@ -31,6 +38,7 @@ void main() async {
     taskService: taskService,
     themeService: themeService,
     notificationService: notificationService,
+    settingsRepository: settingsRepository,
   ));
 }
 
@@ -38,12 +46,14 @@ class MyApp extends StatefulWidget {
   final TaskService taskService;
   final ThemeService themeService;
   final NotificationService notificationService;
+  final SettingsRepository settingsRepository;
 
   const MyApp({
     super.key,
     required this.taskService,
     required this.themeService,
     required this.notificationService,
+    required this.settingsRepository,
   });
 
   @override
@@ -128,15 +138,23 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         ChangeNotifierProvider(
           create: (_) => ThemeProvider(widget.themeService)..loadTheme(),
         ),
+        ChangeNotifierProvider(
+          create: (_) => SettingsProvider(widget.settingsRepository)..loadSettings(),
+        ),
       ],
-      child: Consumer<ThemeProvider>(
-        builder: (context, themeProvider, child) {
+      child: Consumer2<ThemeProvider, SettingsProvider>(
+        builder: (context, themeProvider, settingsProvider, child) {
+          // Use settings provider theme mode if available, otherwise fall back to theme provider
+          final themeMode = settingsProvider.isLoading 
+              ? themeProvider.themeMode 
+              : settingsProvider.themeMode;
+          
           return MaterialApp(
             title: 'Todo App',
             theme: themeProvider.lightTheme,
             darkTheme: themeProvider.darkTheme,
-            themeMode: themeProvider.themeMode,
-            home: const HomeScreen(),
+            themeMode: themeMode,
+            home: const NewHomeScreen(),
             debugShowCheckedModeBanner: false,
           );
         },

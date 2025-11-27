@@ -225,6 +225,7 @@ class TaskServiceImpl implements TaskService {
       dueDate: nextDueDate,
       dueTime: completedTask.dueTime,
       isCompleted: false,
+      priority: completedTask.priority,
       repeatSettings: completedTask.repeatSettings,
       createdAt: now,
       updatedAt: now,

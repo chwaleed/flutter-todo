@@ -272,6 +272,32 @@ class TaskProvider extends ChangeNotifier {
     }
   }
 
+  /// Sort tasks by priority (high > medium > low)
+  /// Returns a new sorted list without modifying the original
+  List<Task> sortTasksByPriority(List<Task> tasks) {
+    final sortedTasks = List<Task>.from(tasks);
+    sortedTasks.sort((a, b) {
+      // Define priority order: high = 0, medium = 1, low = 2
+      final priorityOrder = {
+        TaskPriority.high: 0,
+        TaskPriority.medium: 1,
+        TaskPriority.low: 2,
+      };
+      
+      final aPriority = priorityOrder[a.priority] ?? 1;
+      final bPriority = priorityOrder[b.priority] ?? 1;
+      
+      return aPriority.compareTo(bPriority);
+    });
+    return sortedTasks;
+  }
+
+  /// Get today's tasks sorted by priority
+  List<Task> get todayTasksByPriority => sortTasksByPriority(_todayTasks);
+
+  /// Get all tasks sorted by priority
+  List<Task> get allTasksByPriority => sortTasksByPriority(_allTasks);
+
   /// Clear error message
   void clearError() {
     _clearError();
